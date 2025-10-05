@@ -1,0 +1,32 @@
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+  bot:
+    build: ./bot
+    depends_on:
+      - backend
+      - db
+      - redis
+  db:
+    image: postgres:15
+    volumes:
+      - backend_data:/var/lib/postgresql/data
+    environment:
+      - POSTGRES_DB=mydb
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=password
+  redis:
+    image: redis
+  celery:
+    build: ./backend
+    command: celery -A backend worker -l info
+    depends_on:
+      - backend
+      - redis
+
+volumes:
+  backend_data:
